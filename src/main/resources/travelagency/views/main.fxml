@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<BorderPane fx:controller="travelagency.ui.MainController" xmlns:fx="http://javafx.com/fxml/1">
+    <left>
+        <VBox styleClass="sidebar" prefWidth="220" minWidth="220">
+            <Label text="Travel Agency" styleClass="brand"/>
+            <VBox fx:id="menu" spacing="4"/>
+            <Region VBox.vgrow="ALWAYS"/>
+            <Label fx:id="userName" styleClass="sidebar-user"/>
+            <Button text="Sign out" maxWidth="Infinity" onAction="#signOut" styleClass="menu-button">
+                <graphic>
+                    <StackPane styleClass="menu-icon">
+                        <Region styleClass="icon, icon-signout"/>
+                    </StackPane>
+                </graphic>
+            </Button>
+        </VBox>
+    </left>
+    <center>
+        <StackPane>
+            <StackPane fx:id="content" styleClass="content"/>
+            <Label fx:id="toast" mouseTransparent="true" styleClass="toast" visible="false" StackPane.alignment="TOP_CENTER">
+                <StackPane.margin>
+                    <Insets top="14"/>
+                </StackPane.margin>
+            </Label>
+        </StackPane>
+    </center>
+</BorderPane>

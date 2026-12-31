@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="travelagency.ui.PlannerController" spacing="20" xmlns:fx="http://javafx.com/fxml/1">
+    <VBox spacing="2">
+        <Label text="Plan a trip" styleClass="page-title"/>
+        <Label text="Add stops in order. The cheapest flight for each leg is chosen for you." styleClass="muted"/>
+    </VBox>
+    <HBox spacing="20" VBox.vgrow="ALWAYS">
+        <VBox styleClass="card" spacing="12" minWidth="280" prefWidth="280">
+            <Label text="Destinations" styleClass="section-title"/>
+            <TextField fx:id="search" promptText="Search" accessibleText="Search destinations"/>
+            <ListView fx:id="destinations" VBox.vgrow="ALWAYS"/>
+            <Button fx:id="addButton" text="Add to trip" maxWidth="Infinity" onAction="#addStop" styleClass="primary"/>
+        </VBox>
+        <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0">
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Your trip" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button fx:id="clearButton" text="Start over" onAction="#clear"/>
+            </HBox>
+            <VBox fx:id="emptyState" alignment="CENTER" spacing="6" VBox.vgrow="ALWAYS">
+                <Region fx:id="emptyPhoto" minHeight="110" prefHeight="130" maxHeight="130" maxWidth="520">
+                    <VBox.margin>
+                        <Insets bottom="10"/>
+                    </VBox.margin>
+                </Region>
+                <Label text="No stops yet" styleClass="strong"/>
+                <Label text="Pick a destination on the left and add it to your trip." styleClass="muted"/>
+            </VBox>
+            <ScrollPane fx:id="tripScroll" fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="trip" styleClass="trip"/>
+            </ScrollPane>
+            <HBox alignment="BOTTOM_LEFT" spacing="16" styleClass="trip-footer">
+                <VBox styleClass="field" HBox.hgrow="ALWAYS">
+                    <Label text="Trip name" labelFor="$nameField"/>
+                    <TextField fx:id="nameField"/>
+                </VBox>
+                <VBox alignment="BOTTOM_RIGHT" minWidth="140">
+                    <Label fx:id="status" styleClass="muted"/>
+                    <Label fx:id="total" styleClass="total"/>
+                </VBox>
+                <Button fx:id="bookButton" text="Book trip" onAction="#book" styleClass="primary" minWidth="-Infinity"/>
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>

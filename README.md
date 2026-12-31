@@ -1,167 +1,71 @@
-# Travel Agency Application
+# Travel Agency
 
-A JavaFX-based desktop application for managing travel bookings, flights, and destinations. This application follows the MVC (Model-View-Controller) architecture pattern and provides a complete travel agency management system.
+A desktop app for a small travel agency: manage destinations and flights, plan multi-stop trips, and keep track of bookings. Built with Java 21 and JavaFX.
 
-## Features
+![The trip planner, showing four stops with the flight and price for each leg](docs/planner.png)
 
-### User Authentication
-- Secure login system with username and password validation
-- Administrator role-based access control
-- Error handling for invalid credentials
+## What it does
 
-### Flight Management
-- View all available flights with detailed information (airline, flight number, takeoff/landing countries, cost)
-- Filter flights by country
-- Add new flights to the system
-- Remove existing flights
-- Duplicate flight prevention
+- **Plan a trip.** Add stops in any order and see the flights and total as you go. The app picks the cheapest flight for each leg, knows when two stops are in the same country, and points out any leg that has no flight.
+- **Book it.** A booking keeps its own copy of the flights and prices, so later changes to the agency's data don't affect it.
+- **Manage flights and destinations.** Search, sort, add, edit and remove them on one screen.
+- **Sign in.** Each person has their own account and bookings. Passwords are salted and hashed.
 
-### Destination Management
-- Browse all destinations with name and country information
-- Filter destinations by country
-- Add new destinations
-- Remove existing destinations
-- Duplicate destination prevention
+The flights and prices are made up. A new installation starts with eight destinations and flights between all of their countries, and adding a destination in a new country creates sample flights for it.
 
-### Trip Planning
-- Create custom trips by adding multiple destinations
-- Automatically generate connecting flights between destinations
-- View complete trip itinerary with destinations and flights
-- Calculate total trip costs
-- Handle trip validation (minimum destinations required)
+![The dashboard](docs/dashboard.png)
 
-## Project Structure
+## Run it
 
-```
-src/
-├── App.java                           # Main application entry point
-├── au/edu/uts/ap/javafx/             # JavaFX utility classes
-│   ├── Controller.java                # Base controller class
-│   └── ViewLoader.java               # FXML view loading utility
-├── controller/                       # MVC Controllers
-│   ├── AgencyController.java         # Main agency dashboard
-│   ├── LoginController.java          # User authentication
-│   ├── Destinations/                 # Destination management controllers
-│   ├── Error/                        # Error handling controller
-│   ├── Flights/                      # Flight management controllers
-│   └── Trip/                         # Trip planning controllers
-├── model/                            # Data models and business logic
-│   ├── Agency.java                   # Main agency model
-│   ├── Administrator.java            # User model
-│   ├── Administrators.java           # User collection management
-│   ├── Destination.java              # Destination model
-│   ├── Destinations.java             # Destination collection management
-│   ├── Flight.java                   # Flight model
-│   ├── Flights.java                  # Flight collection management
-│   ├── Trip.java                     # Trip planning model
-│   ├── Utils.java                    # Utility functions
-│   └── Exceptions/                   # Custom exception classes
-├── view/                             # FXML view files
-│   ├── style.css                     # Application stylesheet
-│   ├── AgencyView.fxml              # Main dashboard
-│   ├── LoginView.fxml               # Login screen
-│   ├── Destinations/                # Destination views
-│   ├── Error/                       # Error dialog
-│   ├── Flights/                     # Flight management views
-│   └── Trip/                        # Trip planning views
-└── image/                           # Application icons and images
+You need [JDK 21](https://adoptium.net/temurin/releases/?version=21) or later. Everything else is downloaded for you.
+
+```bash
+./mvnw javafx:run
 ```
 
-## Technical Details
+In Windows PowerShell or Command Prompt, use `.\mvnw` instead of `./mvnw`.
 
-### Architecture
-- **Model-View-Controller (MVC)** pattern implementation
-- **JavaFX** for the user interface
-- **FXML** for view definitions
-- **CSS** for styling
-- **Observer pattern** with JavaFX Properties for data binding
+The first time it runs, the app asks you to create an account.
 
-### Key Components
+### Build a single file
 
-#### Models
-- **Agency**: Central model managing all system components
-- **Flight**: Individual flight with properties (airline, flight number, takeoff/landing countries, cost)
-- **Destination**: Individual destination with name and country
-- **Trip**: Trip planning with destinations and connecting flights
-- **Administrator**: User authentication and management
+```bash
+./mvnw package
+java -jar target/travel-agency.jar
+```
 
-#### Controllers
-- Extend base `Controller<M>` class with generic model type
-- Handle user interactions and business logic
-- Manage view transitions and error handling
+The jar only runs on the kind of computer it was built on, because it includes that system's version of JavaFX.
 
-#### Views
-- FXML-based user interfaces with CSS styling
-- Responsive table views with data binding
-- Form validation and user input handling
-- Icon-based navigation and visual feedback
+## Your data
 
-### Exception Handling
-- **DuplicateItemException**: Prevents duplicate flights/destinations
-- **ItemNotFoundException**: Handles missing items during removal
-- **InvalidCredentialsException**: Authentication error handling
-- **InsufficientDestinationsException**: Trip validation
-- **ErrorModel**: Centralized error display system
+Everything is stored in one SQLite file, `.travel-agency/travel-agency.db`, in your home folder. Delete that file to start again. To keep it somewhere else:
 
-## Getting Started
+```bash
+java -Dtravelagency.data=path/to/folder -jar target/travel-agency.jar
+```
 
-### Prerequisites
-- Java 8 or higher
-- JavaFX runtime environment
-- IDE with JavaFX support (e.g., IntelliJ IDEA, Eclipse)
+The file itself isn't encrypted, and there is no way to recover a forgotten password.
 
-### Running the Application
+## Development
 
-1. **Compile the project:**
-   ```bash
-   javac -cp "path/to/javafx/lib/*" src/**/*.java
-   ```
+```bash
+./mvnw test
+```
 
-2. **Run the application:**
-   ```bash
-   java --module-path "path/to/javafx/lib" --add-modules javafx.controls,javafx.fxml -cp src App
-   ```
+The tests cover the trip rules, input checks, database and accounts, and also load and use the real screens. GitHub Actions runs them on every pull request and every push to `main`.
 
-3. **Login with default credentials:**
-   - Username: `Mohamad` / Password: `password`
-   - Username: `test` / Password: `test`
+```
+src/main/java/travelagency/
+├── model/      Destinations, flights, trips and bookings, with no database or screen code
+├── data/       The SQLite database
+├── service/    Rules for changing data, accounts and sample data
+└── ui/         One controller for each screen
+src/main/resources/travelagency/
+├── views/      The screens, in FXML
+├── images/
+└── style.css
+```
 
-### Default Data
-The application comes pre-loaded with:
-- Sample destinations (Eiffel Tower, Opera House, Uluru, Machu Picchu, etc.)
-- Automatically generated flights between destination countries
-- Multiple airlines (American Airlines, QANTAS, JetStar, etc.)
+## Credits
 
-## Usage Guide
-
-1. **Login**: Start with the login screen using provided credentials
-2. **Main Dashboard**: Access three main sections:
-   - **Explore Flights**: View, filter, add, or remove flights
-   - **Explore Destinations**: Manage destination database
-   - **Book a Trip**: Plan multi-destination trips with connecting flights
-
-3. **Trip Planning**:
-   - Add destinations to your trip
-   - Generate connecting flights automatically
-   - View complete itinerary with costs
-   - Handle trip validation and errors
-
-## Error Handling
-The application includes comprehensive error handling:
-- Input validation for all forms
-- Duplicate prevention for flights and destinations
-- Trip planning validation
-- User-friendly error dialogs with specific messages
-
-## Styling
-- Clean, professional interface with blue color scheme (`#168FC1`)
-- Consistent button styling with hover effects
-- Responsive table layouts
-- Icon-based navigation for better user experience
-
-## Future Enhancements
-- Database integration for persistent data storage
-- Multi-user support with different permission levels
-- Advanced trip optimization algorithms
-- Integration with external flight APIs
-- Booking confirmation and payment processing
+Interface icons are [Material Icons](https://github.com/google/material-design-icons) by Google, under the Apache License 2.0.

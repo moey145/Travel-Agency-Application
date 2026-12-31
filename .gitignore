@@ -1,0 +1,19 @@
+# Build output
+target/
+
+# Local data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+
+# IDEs and OS files
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+bin/
+out/
+.DS_Store
+Thumbs.db

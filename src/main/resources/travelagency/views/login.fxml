@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<HBox fx:controller="travelagency.ui.LoginController" styleClass="login" xmlns:fx="http://javafx.com/fxml/1">
+    <StackPane fx:id="photo" minWidth="0" prefWidth="560" HBox.hgrow="ALWAYS">
+        <VBox alignment="BOTTOM_LEFT" spacing="6" styleClass="photo-shade">
+            <Label text="Travel Agency" styleClass="photo-title"/>
+            <Label text="Plan trips, find flights and keep track of bookings." styleClass="photo-text" wrapText="true"/>
+        </VBox>
+    </StackPane>
+    <VBox alignment="CENTER" minWidth="460" prefWidth="460" styleClass="login-panel">
+        <VBox fx:id="form" maxWidth="320" spacing="16">
+            <VBox spacing="6">
+                <Label fx:id="heading" styleClass="page-title"/>
+                <Label fx:id="intro" styleClass="muted" wrapText="true"/>
+            </VBox>
+            <VBox fx:id="nameBox" styleClass="field">
+                <Label text="Your name" labelFor="$nameField"/>
+                <TextField fx:id="nameField"/>
+            </VBox>
+            <VBox styleClass="field">
+                <Label text="Username" labelFor="$usernameField"/>
+                <TextField fx:id="usernameField"/>
+            </VBox>
+            <VBox styleClass="field">
+                <Label text="Password" labelFor="$passwordField"/>
+                <PasswordField fx:id="passwordField"/>
+            </VBox>
+            <VBox fx:id="repeatBox" styleClass="field">
+                <Label text="Repeat password" labelFor="$repeatField"/>
+                <PasswordField fx:id="repeatField"/>
+            </VBox>
+            <Label fx:id="message" styleClass="form-message" wrapText="true" maxWidth="Infinity"/>
+            <Button fx:id="submitButton" defaultButton="true" maxWidth="Infinity" onAction="#submit" styleClass="primary"/>
+        </VBox>
+    </VBox>
+</HBox>

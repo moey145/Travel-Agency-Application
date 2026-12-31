@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="travelagency.ui.BookingsController" spacing="20" xmlns:fx="http://javafx.com/fxml/1">
+    <Label text="Booked trips" styleClass="page-title"/>
+    <VBox fx:id="emptyState" alignment="CENTER" spacing="6" styleClass="card" VBox.vgrow="ALWAYS">
+        <Region fx:id="emptyPhoto" minHeight="130" prefHeight="150" maxHeight="150" maxWidth="600">
+            <VBox.margin>
+                <Insets bottom="10"/>
+            </VBox.margin>
+        </Region>
+        <Label text="No trips booked yet" styleClass="strong"/>
+        <Label text="Plan a trip and book it to see it here." styleClass="muted"/>
+        <Button text="Plan a trip" onAction="#planTrip" styleClass="primary">
+            <VBox.margin>
+                <Insets top="10"/>
+            </VBox.margin>
+        </Button>
+    </VBox>
+    <HBox fx:id="bookingsPane" spacing="20" VBox.vgrow="ALWAYS">
+        <VBox styleClass="card" minWidth="280" prefWidth="280">
+            <ListView fx:id="list" VBox.vgrow="ALWAYS"/>
+        </VBox>
+        <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0">
+            <HBox alignment="CENTER_LEFT" spacing="16">
+                <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
+                    <Label fx:id="name" styleClass="section-title"/>
+                    <Label fx:id="date" styleClass="muted"/>
+                </VBox>
+                <Button text="Cancel trip" onAction="#cancelTrip" styleClass="danger-quiet" minWidth="-Infinity"/>
+            </HBox>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox fx:id="stops" styleClass="trip"/>
+            </ScrollPane>
+            <HBox alignment="CENTER_LEFT" styleClass="trip-footer">
+                <Label text="Total" styleClass="strong"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="total" styleClass="total"/>
+            </HBox>
+        </VBox>
+    </HBox>
+</VBox>
