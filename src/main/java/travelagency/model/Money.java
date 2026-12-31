@@ -17,6 +17,15 @@ public final class Money {
         return new DecimalFormat("$#,##0.00", DecimalFormatSymbols.getInstance(Locale.ROOT)).format(amount);
     }
 
+    /** A short form for small spaces, for example "$940" or "$12.4k". */
+    public static String brief(BigDecimal amount) {
+        boolean thousands = amount.compareTo(BigDecimal.valueOf(1000)) >= 0;
+        DecimalFormatSymbols symbols = DecimalFormatSymbols.getInstance(Locale.ROOT);
+        return thousands
+                ? new DecimalFormat("$#,##0.#k", symbols).format(amount.movePointLeft(3))
+                : new DecimalFormat("$0", symbols).format(amount);
+    }
+
     /** Reads a price such as "1200", "$1,200" or "1,200.50". Empty if it isn't one. */
     public static Optional<BigDecimal> parse(String text) {
         String cleaned = text.strip();

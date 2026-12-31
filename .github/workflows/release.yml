@@ -1,0 +1,39 @@
+name: Release
+
+# Pushing a tag such as v2.1.0 publishes a release with a Windows installer.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Check that the tag matches the version in pom.xml
+        run: |
+          [xml]$pom = Get-Content pom.xml
+          if ("v$($pom.project.version)" -ne $env:GITHUB_REF_NAME) {
+            throw "The tag is $env:GITHUB_REF_NAME but pom.xml says $($pom.project.version)"
+          }
+      - run: .\mvnw --batch-mode verify
+      - name: Build the installer
+        run: |
+          if ($env:WIX) { $env:PATH = "$(Join-Path $env:WIX 'bin');$env:PATH" }
+          .\packaging\build-installer.ps1
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $notes = "packaging/release-notes/$env:GITHUB_REF_NAME.md"
+          $installer = (Get-Item target\installer\*.msi).FullName
+          gh release create $env:GITHUB_REF_NAME $installer --verify-tag --title "Travel Agency $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes-file $notes
+          if ($LASTEXITCODE -ne 0) { throw 'Could not publish the release' }

@@ -11,7 +11,14 @@
             <VBox fx:id="menu" spacing="4"/>
             <Region VBox.vgrow="ALWAYS"/>
             <Label fx:id="userName" styleClass="sidebar-user"/>
-            <Button text="Sign out" maxWidth="Infinity" onAction="#signOut" styleClass="menu-button">
+            <Button fx:id="themeButton" maxWidth="Infinity" onAction="#switchTheme" styleClass="side-button">
+                <graphic>
+                    <StackPane styleClass="menu-icon">
+                        <Region styleClass="icon, icon-theme"/>
+                    </StackPane>
+                </graphic>
+            </Button>
+            <Button text="Sign out" maxWidth="Infinity" onAction="#signOut" styleClass="side-button">
                 <graphic>
                     <StackPane styleClass="menu-icon">
                         <Region styleClass="icon, icon-signout"/>

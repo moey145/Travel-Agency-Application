@@ -3,6 +3,7 @@ package travelagency.ui;
 import java.util.List;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
@@ -25,6 +26,8 @@ public final class DestinationsController {
     @FXML private TableColumn<Destination, String> countryColumn;
     @FXML private Button editButton;
     @FXML private Button removeButton;
+    @FXML private Node tableActions;
+    @FXML private Node formCard;
     @FXML private Label formTitle;
     @FXML private TextField nameField;
     @FXML private CountryField countryField;
@@ -42,7 +45,12 @@ public final class DestinationsController {
         Tables.column(nameColumn, Destination::name);
         Tables.column(countryColumn, Destination::country);
         var matches = Tables.searchable(table, agency.destinations(), search, Destination::toString);
-        Tables.editable(table, this::edit, this::remove);
+        // Staff can look things up, but only admins can change them.
+        Ui.show(formCard, session.user().isAdmin());
+        Ui.show(tableActions, session.user().isAdmin());
+        if (session.user().isAdmin()) {
+            Tables.editable(table, this::edit, this::remove);
+        }
         count.textProperty().bind(Bindings.createStringBinding(
                 () -> Ui.count(matches.size(), "destination", "destinations"), matches));
 
@@ -100,13 +108,17 @@ public final class DestinationsController {
         String what = selected.size() == 1 ? selected.getFirst().name()
                 : Ui.count(selected.size(), "destination", "destinations");
         if (Ui.confirm(table.getScene().getWindow(), "Remove " + what + "?",
-                "Trips that are already booked won't change.", "Remove", "Keep")) {
-            removeConfirmed(selected);
-            session.navigator().toast("Removed " + what + ".");
+                "Trips that are already booked won't change.", "Remove", "Keep", true)) {
+            try {
+                removeConfirmed(selected);
+                session.navigator().toast("Removed " + what + ".");
+            } catch (ValidationException e) {
+                session.navigator().toast(e.getMessage());
+            }
         }
     }
 
-    void removeConfirmed(List<Destination> selected) {
+    void removeConfirmed(List<Destination> selected) throws ValidationException {
         agency.removeDestinations(selected);
         // List.contains(null) throws for immutable lists, so check that something is being edited.
         if (editing != null && selected.contains(editing)) {

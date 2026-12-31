@@ -3,6 +3,7 @@ package travelagency.data;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -12,6 +13,7 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Consumer;
+import java.util.function.IntFunction;
 
 /**
  * The SQLite database file. Methods are synchronized because sign-in reads it from a background
@@ -19,9 +21,11 @@ import java.util.function.Consumer;
  */
 public final class Database implements AutoCloseable {
 
-    private static final int VERSION = 1;
-
-    private static final String[] SCHEMA = {
+    /**
+     * The statements that bring a database from each version to the next. The first creates it from
+     * nothing. Never change a list that has been released: add another one instead.
+     */
+    private static final List<List<String>> MIGRATIONS = List.of(List.of(
         """
         CREATE TABLE users (
             id            INTEGER PRIMARY KEY,
@@ -65,7 +69,50 @@ public final class Database implements AutoCloseable {
             PRIMARY KEY (booking_id, position)
         )""",
         "CREATE INDEX bookings_by_user ON bookings (user_id)"
-    };
+    ), List.of(
+        // Everyone could do everything before there were roles, so existing people become admins.
+        "ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'ADMIN' CHECK (role IN ('ADMIN', 'STAFF'))",
+        "ALTER TABLE users ADD COLUMN must_change_password INTEGER NOT NULL DEFAULT 0",
+        """
+        CREATE TABLE customers (
+            id    INTEGER PRIMARY KEY,
+            name  TEXT NOT NULL,
+            email TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            notes TEXT NOT NULL
+        )""",
+        // Times are minutes after midnight. Days are bits, from 1 for Monday to 64 for Sunday.
+        "ALTER TABLE flights ADD COLUMN departs INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE flights ADD COLUMN arrives INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE flights ADD COLUMN days_later INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE flights ADD COLUMN days INTEGER NOT NULL DEFAULT 127",
+        // Existing flights get made-up times, since there were none before, and run every day.
+        "UPDATE flights SET departs = (6 + id * 7 % 16) * 60 + id * 5 % 12 * 5",
+        "UPDATE flights SET arrives = departs + 240 + id * 97 % 180 * 5",
+        "UPDATE flights SET days_later = arrives / 1440, arrives = arrives % 1440",
+        """
+        CREATE TABLE new_bookings (
+            id          INTEGER PRIMARY KEY,
+            name        TEXT NOT NULL,
+            customer_id INTEGER REFERENCES customers (id),
+            booked_by   INTEGER REFERENCES users (id) ON DELETE SET NULL,
+            booked_at   INTEGER NOT NULL
+        )""",
+        """
+        INSERT INTO new_bookings (id, name, booked_by, booked_at)
+        SELECT id, name, user_id, booked_at FROM bookings""",
+        "DROP TABLE bookings",
+        "ALTER TABLE new_bookings RENAME TO bookings",
+        "CREATE INDEX bookings_by_customer ON bookings (customer_id)",
+        "ALTER TABLE booking_stops ADD COLUMN nights INTEGER NOT NULL DEFAULT 0",
+        "ALTER TABLE booking_stops ADD COLUMN arrives_on TEXT",
+        "ALTER TABLE booking_stops ADD COLUMN flight_id INTEGER",
+        "ALTER TABLE booking_stops ADD COLUMN departs_at TEXT",
+        "ALTER TABLE booking_stops ADD COLUMN lands_at TEXT",
+        "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)"
+    ));
+
+    private static final int VERSION = MIGRATIONS.size();
 
     /** Turns the current row of a result into an object. */
     @FunctionalInterface
@@ -80,47 +127,79 @@ public final class Database implements AutoCloseable {
     }
 
     /**
-     * Opens the database, creating it if needed.
+     * Opens the database, creating it if needed. A database from an older version of the app is
+     * upgraded, after saving a copy of it next to the original.
      *
      * @param onCreate fills a brand new database; if it fails, nothing is kept
      */
     public static Database open(Path file, Consumer<Database> onCreate) {
+        Path path = file.toAbsolutePath();
         try {
-            Files.createDirectories(file.toAbsolutePath().getParent());
-            return open("jdbc:sqlite:" + file.toAbsolutePath(), onCreate);
+            Files.createDirectories(path.getParent());
         } catch (IOException e) {
             throw new DataException("Could not create the folder for " + file, e);
         }
+        return open("jdbc:sqlite:" + path, onCreate, version ->
+                path.resolveSibling(path.getFileName() + ".version-" + version + ".backup"));
     }
 
     /** Opens a temporary database that disappears when closed. */
     public static Database inMemory(Consumer<Database> onCreate) {
-        return open("jdbc:sqlite::memory:", onCreate);
+        return open("jdbc:sqlite::memory:", onCreate, null);
     }
 
-    private static Database open(String url, Consumer<Database> onCreate) {
+    private static Database open(String url, Consumer<Database> onCreate, IntFunction<Path> backupFor) {
         Connection connection = null;
         try {
             connection = DriverManager.getConnection(url);
             Database database = new Database(connection);
-            database.update("PRAGMA foreign_keys = ON");
-            int version = database.query("PRAGMA user_version", row -> row.getInt(1)).getFirst();
+            int version = database.version();
             if (version > VERSION) {
-                throw new SQLException("The database was made by a newer version of this app");
+                throw new DataException("This data was saved by a newer version of the app", null);
             }
-            if (version == 0) {
-                database.transaction(() -> {
-                    for (String statement : SCHEMA) {
-                        database.update(statement);
-                    }
-                    onCreate.accept(database);
-                    database.update("PRAGMA user_version = " + VERSION);
-                });
+            if (version > 0 && version < VERSION) {
+                database.copyTo(backupFor.apply(version));
             }
+            // Rebuilding a table would otherwise delete the rows that refer to it.
+            database.update("PRAGMA foreign_keys = OFF");
+            if (version < VERSION) {
+                database.transaction(() -> database.migrate(version, onCreate));
+            }
+            database.update("PRAGMA foreign_keys = ON");
             return database;
         } catch (SQLException | RuntimeException e) {
             closeQuietly(connection, e);
-            throw e instanceof DataException data ? data : new DataException("Could not open the database", e);
+            throw e instanceof DataException data ? data : new DataException("Could not open the saved data", e);
+        }
+    }
+
+    private int version() {
+        return query("PRAGMA user_version", row -> row.getInt(1)).getFirst();
+    }
+
+    private void migrate(int version, Consumer<Database> onCreate) {
+        for (List<String> statements : MIGRATIONS.subList(version, VERSION)) {
+            statements.forEach(this::update);
+        }
+        if (version == 0) {
+            onCreate.accept(this);
+        }
+        if (!query("PRAGMA foreign_key_check", row -> true).isEmpty()) {
+            throw new DataException("The saved data could not be upgraded", null);
+        }
+        update("PRAGMA user_version = " + VERSION);
+    }
+
+    /** Saves a complete copy of the database, replacing any file already there. */
+    public synchronized void copyTo(Path file) {
+        Path target = file.toAbsolutePath();
+        Path unfinished = target.resolveSibling(target.getFileName() + ".part");
+        try {
+            Files.deleteIfExists(unfinished);
+            update("VACUUM INTO ?", unfinished.toString());
+            Files.move(unfinished, target, StandardCopyOption.REPLACE_EXISTING);
+        } catch (IOException e) {
+            throw new DataException("Could not save a copy to " + file, e);
         }
     }
 

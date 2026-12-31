@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+
+<VBox fx:controller="travelagency.ui.SettingsController" spacing="20" xmlns:fx="http://javafx.com/fxml/1">
+    <VBox spacing="2">
+        <Label text="Settings" styleClass="page-title"/>
+        <Label fx:id="signedInAs" styleClass="muted"/>
+    </VBox>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+        <HBox spacing="20" alignment="TOP_LEFT" fillHeight="false">
+            <VBox spacing="20" minWidth="320" prefWidth="320">
+                <VBox fx:id="passwordForm" styleClass="card" spacing="12">
+                    <Label text="Change your password" styleClass="section-title"/>
+                    <VBox styleClass="field">
+                        <Label text="Current password" labelFor="$currentPassword"/>
+                        <PasswordField fx:id="currentPassword" onAction="#changePassword"/>
+                    </VBox>
+                    <VBox styleClass="field">
+                        <Label text="New password" labelFor="$newPassword"/>
+                        <PasswordField fx:id="newPassword" onAction="#changePassword"/>
+                    </VBox>
+                    <VBox styleClass="field">
+                        <Label text="Repeat new password" labelFor="$repeatPassword"/>
+                        <PasswordField fx:id="repeatPassword" onAction="#changePassword"/>
+                    </VBox>
+                    <Label fx:id="passwordMessage" styleClass="form-message" wrapText="true" maxWidth="Infinity"/>
+                    <Button text="Change password" maxWidth="Infinity" onAction="#changePassword" styleClass="primary"/>
+                </VBox>
+                <VBox fx:id="backupCard" styleClass="card" spacing="12">
+                    <Label text="Backups" styleClass="section-title"/>
+                    <Label text="A backup holds everything, including customer details. Keep it somewhere safe." styleClass="muted" wrapText="true"/>
+                    <Label fx:id="backupMessage" styleClass="form-message" wrapText="true" maxWidth="Infinity"/>
+                    <HBox spacing="8">
+                        <Button text="Save a backup" onAction="#backUp"/>
+                        <Button text="Restore a backup" onAction="#restore"/>
+                    </HBox>
+                </VBox>
+            </VBox>
+            <VBox fx:id="peopleCard" styleClass="card" spacing="12" HBox.hgrow="ALWAYS" maxWidth="640" minWidth="0">
+                <VBox spacing="2">
+                    <Label text="People" styleClass="section-title"/>
+                    <Label text="Staff look after customers and trips. Admins can also change flights, destinations, people and backups." styleClass="muted" wrapText="true"/>
+                </VBox>
+                <VBox fx:id="temporaryBox" styleClass="notice" spacing="8">
+                    <Label fx:id="temporaryText" wrapText="true"/>
+                    <HBox alignment="CENTER_LEFT" spacing="8">
+                        <Label fx:id="temporaryLabel" styleClass="password-text"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <Button text="Copy" onAction="#copyTemporaryPassword"/>
+                        <Button text="Done" onAction="#hideTemporaryPassword"/>
+                    </HBox>
+                </VBox>
+                <VBox fx:id="people"/>
+                <VBox fx:id="personForm" spacing="12" styleClass="trip-footer">
+                    <Label text="Add someone" styleClass="strong"/>
+                    <HBox spacing="12">
+                        <VBox styleClass="field" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label text="Name" labelFor="$personName"/>
+                            <TextField fx:id="personName" onAction="#addPerson"/>
+                        </VBox>
+                        <VBox styleClass="field" HBox.hgrow="ALWAYS" minWidth="0">
+                            <Label text="Username" labelFor="$personUsername"/>
+                            <TextField fx:id="personUsername" onAction="#addPerson"/>
+                        </VBox>
+                        <VBox styleClass="field" minWidth="100">
+                            <Label text="Role" labelFor="$personRole"/>
+                            <ComboBox fx:id="personRole" maxWidth="Infinity"/>
+                        </VBox>
+                    </HBox>
+                    <Label fx:id="personMessage" styleClass="form-message" wrapText="true" maxWidth="Infinity"/>
+                    <Button text="Add person" onAction="#addPerson" styleClass="primary"/>
+                </VBox>
+            </VBox>
+        </HBox>
+    </ScrollPane>
+</VBox>

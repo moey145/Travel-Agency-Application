@@ -26,12 +26,12 @@
                     <TableColumn fx:id="countryColumn" text="Country" prefWidth="240"/>
                 </columns>
             </TableView>
-            <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="table-actions">
+            <HBox fx:id="tableActions" alignment="CENTER_RIGHT" spacing="8" styleClass="table-actions">
                 <Button fx:id="editButton" text="Edit" onAction="#editSelected"/>
                 <Button fx:id="removeButton" text="Remove" onAction="#remove" styleClass="danger-quiet"/>
             </HBox>
         </VBox>
-        <VBox styleClass="card" spacing="14" minWidth="280" prefWidth="280" maxHeight="-Infinity">
+        <VBox fx:id="formCard" styleClass="card" spacing="12" minWidth="290" prefWidth="290" maxHeight="-Infinity">
             <Label fx:id="formTitle" styleClass="section-title"/>
             <VBox styleClass="field">
                 <Label text="Name" labelFor="$nameField"/>

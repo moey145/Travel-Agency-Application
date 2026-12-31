@@ -6,6 +6,8 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.ToggleButton;
+import javafx.scene.control.ToggleGroup;
 import javafx.scene.control.Tooltip;
 import javafx.scene.image.Image;
 import javafx.scene.layout.Background;
@@ -71,16 +73,35 @@ final class Ui {
         region.setClip(clip);
     }
 
-    /** Asks before doing something that can't be undone. */
-    static boolean confirm(Window owner, String question, String detail, String action, String dismiss) {
+    /** Makes two buttons work as a switch, where one is always on. */
+    static void exclusive(ToggleButton first, ToggleButton second, Runnable onChange) {
+        ToggleGroup group = new ToggleGroup();
+        group.getToggles().setAll(first, second);
+        first.setSelected(true);
+        group.selectedToggleProperty().addListener((property, old, selected) -> {
+            if (selected == null) {
+                group.selectToggle(old);
+            } else if (old != null) {
+                onChange.run();
+            }
+        });
+    }
+
+    /**
+     * Asks a question with two answers. Returns true if the action was chosen.
+     *
+     * @param isRisky whether the action loses something, which makes its button red
+     */
+    static boolean confirm(Window owner, String question, String detail, String action, String dismiss,
+            boolean isRisky) {
         ButtonType yes = new ButtonType(action, ButtonBar.ButtonData.OK_DONE);
         ButtonType no = new ButtonType(dismiss, ButtonBar.ButtonData.CANCEL_CLOSE);
         Alert alert = new Alert(Alert.AlertType.NONE, detail, yes, no);
         alert.initOwner(owner);
         alert.setTitle("Travel Agency");
         alert.setHeaderText(question);
-        alert.getDialogPane().getStylesheets().add(Views.stylesheet());
-        alert.getDialogPane().lookupButton(yes).getStyleClass().add("danger");
+        alert.getDialogPane().getStylesheets().setAll(owner.getScene().getStylesheets());
+        alert.getDialogPane().lookupButton(yes).getStyleClass().add(isRisky ? "danger" : "primary");
         return alert.showAndWait().filter(yes::equals).isPresent();
     }
 

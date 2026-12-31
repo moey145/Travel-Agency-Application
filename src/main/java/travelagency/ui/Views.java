@@ -3,6 +3,7 @@ package travelagency.ui;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.net.URL;
+import java.util.List;
 import java.util.Objects;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
@@ -26,8 +27,9 @@ public final class Views {
         }
     }
 
-    public static String stylesheet() {
-        return resource("style.css");
+    /** The stylesheets for the light or dark theme. */
+    public static List<String> stylesheets(boolean dark) {
+        return dark ? List.of(resource("style.css"), resource("dark.css")) : List.of(resource("style.css"));
     }
 
     public static String resource(String path) {

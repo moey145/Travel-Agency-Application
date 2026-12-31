@@ -21,22 +21,32 @@
         </Button>
     </VBox>
     <HBox fx:id="bookingsPane" spacing="20" VBox.vgrow="ALWAYS">
-        <VBox styleClass="card" minWidth="280" prefWidth="280">
+        <VBox styleClass="card" spacing="12" minWidth="280" prefWidth="280">
+            <TextField fx:id="search" promptText="Search trips and customers" accessibleText="Search"/>
             <ListView fx:id="list" VBox.vgrow="ALWAYS"/>
         </VBox>
-        <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0">
-            <HBox alignment="CENTER_LEFT" spacing="16">
-                <VBox spacing="2" HBox.hgrow="ALWAYS" minWidth="0">
-                    <Label fx:id="name" styleClass="section-title"/>
-                    <Label fx:id="date" styleClass="muted"/>
-                </VBox>
+        <VBox fx:id="details" styleClass="card" spacing="12" HBox.hgrow="ALWAYS" minWidth="0">
+            <VBox spacing="2">
+                <Label fx:id="name" styleClass="section-title"/>
+                <Label fx:id="who"/>
+                <Label fx:id="booked" styleClass="muted"/>
+            </VBox>
+            <HBox alignment="CENTER_LEFT" spacing="8">
+                <HBox styleClass="switch">
+                    <ToggleButton fx:id="stopsToggle" text="Stops"/>
+                    <ToggleButton fx:id="daysToggle" text="Day by day"/>
+                </HBox>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Button text="Save as PDF" onAction="#savePdf" minWidth="-Infinity"/>
+                <Button text="Change" onAction="#changeTrip" minWidth="-Infinity"/>
+                <Button text="Copy" onAction="#copyTrip" minWidth="-Infinity"/>
                 <Button text="Cancel trip" onAction="#cancelTrip" styleClass="danger-quiet" minWidth="-Infinity"/>
             </HBox>
             <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
                 <VBox fx:id="stops" styleClass="trip"/>
             </ScrollPane>
             <HBox alignment="CENTER_LEFT" styleClass="trip-footer">
-                <Label text="Total" styleClass="strong"/>
+                <Label text="Total for flights" styleClass="strong"/>
                 <Region HBox.hgrow="ALWAYS"/>
                 <Label fx:id="total" styleClass="total"/>
             </HBox>

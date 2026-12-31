@@ -1,7 +1,10 @@
 package travelagency.service;
 
 import java.math.BigDecimal;
+import java.time.DayOfWeek;
+import java.time.LocalTime;
 import java.util.Collection;
+import java.util.EnumSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
@@ -68,9 +71,27 @@ public final class SampleData {
         if (existing.stream().anyMatch(flight -> flight.connects(from, to))) {
             return 0;
         }
-        String airline = AIRLINES.get(random.nextInt(AIRLINES.size()));
+        // One flight that runs most days, and another that runs less often.
+        int firstAirline = random.nextInt(AIRLINES.size());
+        int secondAirline = (firstAirline + random.nextInt(1, AIRLINES.size())) % AIRLINES.size();
+        flights.add(flight(AIRLINES.get(firstAirline), from, to, random.nextBoolean() ? 7 : 5));
+        flights.add(flight(AIRLINES.get(secondAirline), from, to, random.nextInt(2, 5)));
+        return 2;
+    }
+
+    private Flight flight(String airline, String from, String to, int daysAWeek) {
         BigDecimal price = BigDecimal.valueOf(random.nextLong(80_00, 1_800_00), 2);
-        flights.add(airline, random.nextInt(10, 1000), from, to, price);
-        return 1;
+        LocalTime departs = LocalTime.of(random.nextInt(6, 23), random.nextInt(12) * 5);
+        int landsAfter = departs.toSecondOfDay() / 60 + random.nextInt(4 * 12, 18 * 12) * 5;
+        return new Flight(0, airline, random.nextInt(10, 1000), from, to, price, departs,
+                LocalTime.of(landsAfter / 60 % 24, landsAfter % 60), landsAfter / (24 * 60), someDays(daysAWeek));
+    }
+
+    private Set<DayOfWeek> someDays(int count) {
+        Set<DayOfWeek> days = EnumSet.allOf(DayOfWeek.class);
+        while (days.size() > count) {
+            days.remove(DayOfWeek.of(random.nextInt(1, 8)));
+        }
+        return days;
     }
 }

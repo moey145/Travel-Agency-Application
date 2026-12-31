@@ -22,40 +22,65 @@
                     <Label text="Nothing matches your search." styleClass="muted"/>
                 </placeholder>
                 <columns>
-                    <TableColumn fx:id="codeColumn" text="Flight" minWidth="150" prefWidth="220"/>
-                    <TableColumn fx:id="fromColumn" text="From" minWidth="90" prefWidth="140"/>
-                    <TableColumn fx:id="toColumn" text="To" minWidth="90" prefWidth="140"/>
-                    <TableColumn fx:id="priceColumn" text="Price" minWidth="100" prefWidth="120" styleClass="number-column"/>
+                    <TableColumn fx:id="codeColumn" text="Flight" minWidth="120" prefWidth="140"/>
+                    <TableColumn fx:id="routeColumn" text="Route" minWidth="138" prefWidth="155"/>
+                    <TableColumn fx:id="timesColumn" text="Times" minWidth="138" prefWidth="140"/>
+                    <TableColumn fx:id="daysColumn" text="Days" minWidth="84" prefWidth="120"/>
+                    <TableColumn fx:id="priceColumn" text="Price" minWidth="88" prefWidth="92" styleClass="number-column"/>
                 </columns>
             </TableView>
-            <HBox alignment="CENTER_RIGHT" spacing="8" styleClass="table-actions">
+            <HBox fx:id="tableActions" alignment="CENTER_RIGHT" spacing="8" styleClass="table-actions">
                 <Button fx:id="editButton" text="Edit" onAction="#editSelected"/>
                 <Button fx:id="removeButton" text="Remove" onAction="#remove" styleClass="danger-quiet"/>
             </HBox>
         </VBox>
-        <VBox styleClass="card" spacing="14" minWidth="280" prefWidth="280" maxHeight="-Infinity">
+        <VBox fx:id="formCard" styleClass="card" spacing="12" minWidth="290" prefWidth="290" maxHeight="-Infinity">
             <Label fx:id="formTitle" styleClass="section-title"/>
+            <HBox spacing="10">
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="Airline" labelFor="$airlineField"/>
+                    <TextField fx:id="airlineField"/>
+                </VBox>
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="Flight number" labelFor="$numberField"/>
+                    <TextField fx:id="numberField"/>
+                </VBox>
+            </HBox>
+            <HBox spacing="10">
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="From" labelFor="$fromField"/>
+                    <CountryField fx:id="fromField"/>
+                </VBox>
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="To" labelFor="$toField"/>
+                    <CountryField fx:id="toField"/>
+                </VBox>
+            </HBox>
+            <HBox spacing="10">
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="Departs" labelFor="$departsField"/>
+                    <TextField fx:id="departsField" promptText="09:40"/>
+                </VBox>
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="Arrives" labelFor="$arrivesField"/>
+                    <TextField fx:id="arrivesField" promptText="14:20"/>
+                </VBox>
+            </HBox>
+            <HBox spacing="10">
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="Lands" labelFor="$daysLaterField"/>
+                    <ComboBox fx:id="daysLaterField" maxWidth="Infinity" minWidth="0"/>
+                </VBox>
+                <VBox styleClass="field" minWidth="0" prefWidth="120" HBox.hgrow="ALWAYS">
+                    <Label text="Price" labelFor="$priceField"/>
+                    <TextField fx:id="priceField" promptText="1,250.00"/>
+                </VBox>
+            </HBox>
             <VBox styleClass="field">
-                <Label text="Airline" labelFor="$airlineField"/>
-                <TextField fx:id="airlineField"/>
+                <Label text="Runs on"/>
+                <HBox fx:id="daysBox" spacing="4"/>
             </VBox>
-            <VBox styleClass="field">
-                <Label text="Flight number" labelFor="$numberField"/>
-                <TextField fx:id="numberField"/>
-            </VBox>
-            <VBox styleClass="field">
-                <Label text="From" labelFor="$fromField"/>
-                <CountryField fx:id="fromField"/>
-            </VBox>
-            <VBox styleClass="field">
-                <Label text="To" labelFor="$toField"/>
-                <CountryField fx:id="toField"/>
-            </VBox>
-            <VBox styleClass="field">
-                <Label text="Price" labelFor="$priceField"/>
-                <TextField fx:id="priceField" promptText="1,250.00"/>
-            </VBox>
-            <Label fx:id="message" styleClass="form-message" wrapText="true" maxWidth="Infinity"/>
+            <Label fx:id="message" styleClass="form-message" wrapText="true" minHeight="-Infinity" maxWidth="Infinity"/>
             <HBox spacing="8">
                 <Button fx:id="saveButton" defaultButton="true" maxWidth="Infinity" onAction="#save" styleClass="primary" HBox.hgrow="ALWAYS"/>
                 <Button fx:id="cancelButton" text="Cancel" cancelButton="true" minWidth="-Infinity" onAction="#cancelEdit"/>

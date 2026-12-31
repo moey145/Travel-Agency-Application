@@ -16,16 +16,17 @@
                 <Label fx:id="heading" styleClass="page-title"/>
                 <Label fx:id="intro" styleClass="muted" wrapText="true"/>
             </VBox>
+            <Label fx:id="noticeLabel" styleClass="notice" wrapText="true" maxWidth="Infinity"/>
             <VBox fx:id="nameBox" styleClass="field">
                 <Label text="Your name" labelFor="$nameField"/>
                 <TextField fx:id="nameField"/>
             </VBox>
-            <VBox styleClass="field">
+            <VBox fx:id="usernameBox" styleClass="field">
                 <Label text="Username" labelFor="$usernameField"/>
                 <TextField fx:id="usernameField"/>
             </VBox>
             <VBox styleClass="field">
-                <Label text="Password" labelFor="$passwordField"/>
+                <Label fx:id="passwordLabel" text="Password" labelFor="$passwordField"/>
                 <PasswordField fx:id="passwordField"/>
             </VBox>
             <VBox fx:id="repeatBox" styleClass="field">

@@ -1,0 +1,25 @@
+/* The dark theme. Loaded after style.css, it only changes the colours. */
+.root {
+    -ink: #e4edef;
+    -muted: #9fb3ba;
+    -line: #2b3f47;
+    -canvas: #0f1a1f;
+    -surface: #17262d;
+    -deep: #0a1418;
+    -primary: #187c7e;
+    -primary-dark: #146a6c;
+    -primary-soft: #1c3a3f;
+    -danger: #b3372f;
+    -danger-dark: #942b24;
+    -danger-soft: #3a2223;
+    -danger-text: #f29c94;
+    -link: #62c6c7;
+    -badge: #2c4b55;
+    -toast: #2f4852;
+    -control-line: #3b525b;
+    -field-line: #48616b;
+    -row-line: #20333b;
+    -prompt: #8ba0a8;
+    -thumb: #3f5861;
+    -chart: #3aa3a5;
+}

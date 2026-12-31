@@ -5,11 +5,12 @@ import java.util.Locale;
 /** The pages in the sidebar, in order. */
 public enum Page {
     DASHBOARD("Dashboard"),
-    DESTINATIONS("Destinations"),
-    FLIGHTS("Flights"),
     PLANNER("Plan a trip"),
     BOOKINGS("Booked trips"),
-    ACCOUNT("Account");
+    CUSTOMERS("Customers"),
+    DESTINATIONS("Destinations"),
+    FLIGHTS("Flights"),
+    SETTINGS("Settings");
 
     private final String title;
 

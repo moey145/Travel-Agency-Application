@@ -2,45 +2,65 @@
 
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
+<?import travelagency.ui.BarChart?>
 
-<VBox fx:controller="travelagency.ui.DashboardController" spacing="20" xmlns:fx="http://javafx.com/fxml/1">
-    <StackPane fx:id="hero" minHeight="200" prefHeight="220" maxHeight="260" VBox.vgrow="SOMETIMES">
+<VBox fx:controller="travelagency.ui.DashboardController" spacing="16" xmlns:fx="http://javafx.com/fxml/1">
+    <StackPane fx:id="hero" minHeight="140" prefHeight="170" maxHeight="200" VBox.vgrow="SOMETIMES">
         <HBox alignment="BOTTOM_LEFT" spacing="20" styleClass="photo-shade">
             <VBox alignment="BOTTOM_LEFT" spacing="4" HBox.hgrow="ALWAYS">
                 <Label fx:id="greeting" styleClass="photo-title"/>
                 <Label text="Where are you sending people next?" styleClass="photo-text"/>
             </VBox>
-            <Button text="Plan a trip" onAction="#planTrip" styleClass="primary"/>
+            <Button text="Plan a trip" onAction="#planTrip" styleClass="primary" minWidth="-Infinity"/>
         </HBox>
     </StackPane>
     <HBox spacing="16">
+        <VBox styleClass="card, stat" HBox.hgrow="ALWAYS" prefWidth="100">
+            <Label fx:id="upcomingCount" styleClass="stat-number"/>
+            <Label text="Upcoming trips" styleClass="muted"/>
+        </VBox>
+        <VBox styleClass="card, stat" HBox.hgrow="ALWAYS" prefWidth="100">
+            <Label fx:id="customerCount" styleClass="stat-number"/>
+            <Label text="Customers" styleClass="muted"/>
+        </VBox>
         <VBox styleClass="card, stat" HBox.hgrow="ALWAYS" prefWidth="100">
             <Label fx:id="destinationCount" styleClass="stat-number"/>
             <Label text="Destinations" styleClass="muted"/>
         </VBox>
         <VBox styleClass="card, stat" HBox.hgrow="ALWAYS" prefWidth="100">
-            <Label fx:id="countryCount" styleClass="stat-number"/>
-            <Label text="Countries" styleClass="muted"/>
-        </VBox>
-        <VBox styleClass="card, stat" HBox.hgrow="ALWAYS" prefWidth="100">
             <Label fx:id="flightCount" styleClass="stat-number"/>
             <Label text="Flights" styleClass="muted"/>
         </VBox>
-        <VBox styleClass="card, stat" HBox.hgrow="ALWAYS" prefWidth="100">
-            <Label fx:id="bookingCount" styleClass="stat-number"/>
-            <Label text="Booked trips" styleClass="muted"/>
+    </HBox>
+    <HBox spacing="16" VBox.vgrow="ALWAYS">
+        <VBox styleClass="card" spacing="12" HBox.hgrow="ALWAYS" prefWidth="520" minWidth="0">
+            <Label text="Last 6 months" styleClass="section-title"/>
+            <HBox spacing="32" VBox.vgrow="ALWAYS">
+                <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="100">
+                    <Label text="Trips booked" styleClass="muted"/>
+                    <BarChart fx:id="tripsChart" VBox.vgrow="ALWAYS"/>
+                </VBox>
+                <VBox spacing="8" HBox.hgrow="ALWAYS" prefWidth="100">
+                    <Label text="Flight sales" styleClass="muted"/>
+                    <BarChart fx:id="salesChart" VBox.vgrow="ALWAYS"/>
+                </VBox>
+            </HBox>
+        </VBox>
+        <VBox styleClass="card" spacing="6" minWidth="340" prefWidth="340">
+            <HBox alignment="CENTER_LEFT">
+                <Label text="Recent trips" styleClass="section-title"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Hyperlink text="See all" onAction="#openBookings"/>
+            </HBox>
+            <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+                <VBox>
+                    <VBox fx:id="recentTrips"/>
+                    <VBox fx:id="noTrips" alignment="CENTER" spacing="4" VBox.vgrow="ALWAYS">
+                        <Label text="No trips booked yet" styleClass="strong"/>
+                        <Label text="Trips you book will show up here." styleClass="muted"/>
+                    </VBox>
+                </VBox>
+            </ScrollPane>
         </VBox>
     </HBox>
-    <VBox styleClass="card" spacing="12" VBox.vgrow="ALWAYS">
-        <HBox alignment="CENTER_LEFT">
-            <Label text="Recent trips" styleClass="section-title"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Hyperlink text="See all" onAction="#openBookings"/>
-        </HBox>
-        <VBox fx:id="recentTrips"/>
-        <VBox fx:id="noTrips" alignment="CENTER" spacing="4" VBox.vgrow="ALWAYS">
-            <Label text="No trips booked yet" styleClass="strong"/>
-            <Label text="Trips you book in the planner will show up here." styleClass="muted"/>
-        </VBox>
-    </VBox>
 </VBox>
